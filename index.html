@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="img/096c5655-4b5c-42e4-b9d9-3808f57b0d4c.png" type="image/x-icon">
+    <title>Charm sucrè — Delícias Gourmet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+    <header class="hero">
+        <div class="container hero-inner">
+            <div class="brand">
+                <h1>Charm sucrè</h1>
+                <p class="tag">Seu dia mais doce — sobremesas gourmets feitas com carinho</p>
+            </div>
+            <div class="header-ctas">
+                <a class="btn ghost" href="https://www.instagram.com/charm.sucre" target="_blank" rel="noopener">Instagram</a>
+                <a class="btn primary" href="https://pedido.anota.ai/loja/ana-beatriz-15?f=msa" target="_blank" rel="noopener">Faça seu pedido</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container layout">
+        <section class="produtos-area" aria-labelledby="produtos-title">
+            <div class="section-header">
+                <h2 id="produtos-title">Nossa Galeria de Sabores</h2>
+                <p class="subtitle">Confira nossas deliciosas criações artesanais</p>
+            </div>
+            <div id="produtos"></div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>© Charm sucrè — Feito com carinho</p>
+        </div>
+    </footer>
+
+    <!-- Painel administrativo (oculto por padrão - apenas para o estabelecimento) -->
+    <div id="admin-panel" class="admin-panel hidden">
+        <button id="toggle-admin" class="admin-toggle" onclick="toggleAdminPanel()">👤 Admin</button>
+        <div id="admin-content" class="admin-content hidden">
+            <h3>Painel Administrativo</h3>
+            <button onclick="toggleAdminPanel()" class="btn ghost" style="width:100%">Fechar</button>
+        </div>
+    </div>
+
+    <!-- Exemplo: defina suas imagens aqui (opcional) -->
+    <!--
+    <script>
+    window.minhasImagens = [
+        './img/ninho.jpg', './img/banoffee.jpg', './img/limao.jpg', /* ... */
+    ];
+    </script>
+    -->
+
+    <script src="head.js"></script>
+
+        <script>
+        // Exibe/oculta área de informações bancárias quando o usuário escolhe PIX ou Transferência
+        (function(){
+            function updateBankInfoVisibility(){
+                const payment = document.querySelector('input[name="payment"]:checked');
+                const bankInfo = document.getElementById('bank-info');
+                if(!bankInfo) return;
+                if(payment && (payment.value === 'pix' || payment.value === 'transferencia')){
+                    bankInfo.classList.remove('hidden');
+                } else {
+                    bankInfo.classList.add('hidden');
+                }
+            }
+            document.addEventListener('DOMContentLoaded', function(){
+                const radios = document.querySelectorAll('input[name="payment"]');
+                radios.forEach(r => r.addEventListener('change', updateBankInfoVisibility));
+                updateBankInfoVisibility();
+            });
+        })();
+        </script>
+
+                <script>
+                // Máscaras simples para campos bancários: PIX (telefone), agência, conta
+                (function(){
+                    function maskPhone(v){
+                        v = String(v || '').replace(/\D/g, '');
+                        if(v.length>11) v = v.slice(0,11);
+                        if(v.length <= 2) return v;
+                        if(v.length <= 6) return '('+v.slice(0,2)+') '+v.slice(2);
+                        if(v.length <= 10) return '('+v.slice(0,2)+') '+v.slice(2,6)+'-'+v.slice(6);
+                        return '('+v.slice(0,2)+') '+v.slice(2,7)+'-'+v.slice(7,11);
+                    }
+                    function formatCPF(v){
+                        v = String(v||'').replace(/\D/g,'').slice(0,11);
+                        if(v.length!==11) return v;
+                        return v.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+                    }
+                    function maskAgency(v){ return String(v||'').replace(/\D/g,'').slice(0,6); }
+                    function maskAccount(v){ v = String(v||'').replace(/\D/g,''); if(v.length<=1) return v; return v.slice(0,-1)+'-'+v.slice(-1); }
+
+                    function attach(){
+                        var pix = document.getElementById('bank-pix');
+                        var agency = document.getElementById('bank-agency');
+                        var account = document.getElementById('bank-account');
+                        if(pix){
+                            pix.addEventListener('input', function(e){
+                                var raw = e.target.value;
+                                // se parecer com email/chave (contém @) ou letras, não force formato
+                                if(/[a-zA-Z@]/.test(raw) && !/^\(?\d/.test(raw)) { return; }
+                                var digits = String(raw||'').replace(/\D/g,'');
+                                if(digits.length === 11){
+                                    e.target.value = formatCPF(digits);
+                                } else {
+                                    e.target.value = maskPhone(raw);
+                                }
+                            });
+                            // aplicar formatação inicial caso haja valor numérico
+                            var initial = pix.value || '';
+                            var initialDigits = String(initial).replace(/\D/g,'');
+                            if(initialDigits.length===11){ pix.value = formatCPF(initialDigits); }
+                        }
+                        if(agency){ agency.addEventListener('input', function(e){ e.target.value = maskAgency(e.target.value); }); }
+                        if(account){ account.addEventListener('input', function(e){ e.target.value = maskAccount(e.target.value); }); }
+                    }
+                    document.addEventListener('DOMContentLoaded', attach);
+                })();
+                </script>
+
+</body>
+</html>
+        
